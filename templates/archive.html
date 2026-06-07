@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Archive — Magnetic Pulse{% endblock %}
+
+{% block content %}
+<section class="articles-section" style="padding-top:40px;">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Archive</h2>
+      <span style="color:var(--muted);font-size:14px;">Articles older than 2 weeks</span>
+    </div>
+    <div class="feed-list">
+      {% for article in articles %}
+      <div class="feed-item">
+        <div class="feed-meta">
+          <span class="card-source">{{ article.source_name }}</span>
+          <span class="card-time">{{ article.published_at | timeago }}</span>
+        </div>
+        <a href="{{ article.url }}" target="_blank" rel="noopener" class="feed-title">{{ article.title }}</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

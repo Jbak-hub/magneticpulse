@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Magnetic Pulse — Magnetics, Spintronics & Quantum Materials{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">⚡ Live research feed · Updated continuously</div>
+    <h1 class="hero-h1">The Pulse of<br><em>Magnetics & Materials</em></h1>
+    <p class="hero-sub">Altermagnetism. Spintronics. Quantum materials. Permanent magnets. One feed, every breakthrough.</p>
+  </div>
+</section>
+
+<!-- Poll -->
+{% if poll %}
+<section class="poll-section">
+  <div class="container">
+    <div class="poll-card" id="poll-card">
+      <div class="poll-label">Reader Poll</div>
+      <div class="poll-question">{{ poll.question }}</div>
+      {% if poll_voted %}
+      <div class="poll-voted">Thanks for voting!</div>
+      {% else %}
+      <div class="poll-options" id="poll-options">
+        {% for opt in poll_options %}
+        <button class="poll-option" onclick="submitVote({{ poll.id }}, {{ opt.id }})">{{ opt.option_text }}</button>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Topics bar -->
+<section class="topics-bar">
+  <div class="container">
+    <div class="topics-scroll">
+      {% for t in topics %}
+      <a href="/topic/{{ t.slug }}" class="topic-chip">
+        {{ t.icon }} {{ t.name }}
+        {% if topic_counts.get(t.slug) %}<span class="chip-count">{{ topic_counts[t.slug] }}</span>{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Articles grid -->
+<section class="articles-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Latest <em>Research & News</em></h2>
+      <a href="/feed" class="section-link">All articles →</a>
+    </div>
+    {% if articles %}
+    <div class="articles-grid">
+      {% for article in articles %}
+      <article class="article-card">
+        {% if article.thumbnail_url %}
+        <a href="{{ article.url }}" target="_blank" rel="noopener" class="card-thumb-link">
+          <img src="{{ article.thumbnail_url }}" alt="" class="card-thumb" loading="lazy">
+        </a>
+        {% endif %}
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-source">{{ article.source_name }}</span>
+            <span class="card-topic {{ article.topic }}">{{ article.topic | replace('-',' ') | title }}</span>
+            <span class="card-time">{{ article.published_at | timeago }}</span>
+          </div>
+          <a href="{{ article.url }}" target="_blank" rel="noopener" class="card-title">{{ article.title }}</a>
+          {% if article.description %}
+          <p class="card-desc">{{ article.description[:160] }}{% if article.description|length > 160 %}…{% endif %}</p>
+          {% endif %}
+          {% if article.additional_sources %}
+          {% set sources = article.additional_sources | fromjson %}
+          {% if sources %}
+          <div class="also-covered">
+            Also covered by:
+            {% for s in sources %}
+            <a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.name }}</a>{% if not loop.last %}, {% endif %}
+            {% endfor %}
+          </div>
+          {% endif %}
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">No articles yet. Content loads automatically.</div>
+    {% endif %}
+  </div>
+</section>
+
+<script>
+async function submitVote(pollId, optionId) {
+  const res = await fetch('/api/poll/vote', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({poll_id: pollId, option_id: optionId})
+  });
+  const data = await res.json();
+  if (data.ok) {
+    const container = document.getElementById('poll-options');
+    container.innerHTML = data.results.map(r =>
+      `<div class="poll-result">
+        <div class="poll-result-bar" style="width:${r.pct}%"></div>
+        <span class="poll-result-text">${r.text}</span>
+        <span class="poll-result-pct">${r.pct}%</span>
+      </div>`
+    ).join('');
+  }
+}
+</script>
+
+{% endblock %}

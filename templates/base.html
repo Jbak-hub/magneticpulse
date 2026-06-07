@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Magnetic Pulse{% endblock %}</title>
+  <meta name="description" content="{% block description %}The pulse of magnetics, spintronics & quantum materials research.{% endblock %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      <span class="logo-icon">⚡</span>
+      <span class="logo-text">Magnetic<span class="logo-accent">Pulse</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="/" class="nav-link">Home</a>
+      <a href="/feed" class="nav-link">Feed</a>
+      <a href="/topic/altermagnetism" class="nav-link">Altermagnetism</a>
+      <a href="/topic/spintronics" class="nav-link">Spintronics</a>
+      <a href="/archive" class="nav-link">Archive</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">⚡ Magnetic<span>Pulse</span></div>
+    <p>Tracking the frontiers of magnetics, spintronics & quantum materials.</p>
+    <div class="footer-links">
+      {% for t in topics %}
+      <a href="/topic/{{ t.slug }}">{{ t.name }}</a>
+      {% endfor %}
+      <a href="/archive">Archive</a>
+    </div>
+    <p class="footer-copy">© 2026 MagneticPulse. All rights reserved.</p>
+  </div>
+</footer>
+
+</body>
+</html>

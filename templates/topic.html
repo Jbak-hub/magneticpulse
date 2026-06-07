@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ topic.name }} — Magnetic Pulse{% endblock %}
+
+{% block content %}
+<section class="topic-hero">
+  <div class="container">
+    <div class="topic-icon">{{ topic.icon }}</div>
+    <h1 class="topic-title">{{ topic.name }}</h1>
+    <p class="topic-count">{{ articles|length }} articles</p>
+  </div>
+</section>
+
+<section class="topics-bar">
+  <div class="container">
+    <div class="topics-scroll">
+      {% for t in topics %}
+      <a href="/topic/{{ t.slug }}" class="topic-chip {% if t.slug == topic.slug %}active{% endif %}">
+        {{ t.icon }} {{ t.name }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="articles-section">
+  <div class="container">
+    {% if articles %}
+    <div class="articles-grid">
+      {% for article in articles %}
+      <article class="article-card">
+        {% if article.thumbnail_url %}
+        <a href="{{ article.url }}" target="_blank" rel="noopener" class="card-thumb-link">
+          <img src="{{ article.thumbnail_url }}" alt="" class="card-thumb" loading="lazy">
+        </a>
+        {% endif %}
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-source">{{ article.source_name }}</span>
+            <span class="card-time">{{ article.published_at | timeago }}</span>
+          </div>
+          <a href="{{ article.url }}" target="_blank" rel="noopener" class="card-title">{{ article.title }}</a>
+          {% if article.description %}
+          <p class="card-desc">{{ article.description[:160] }}{% if article.description|length > 160 %}…{% endif %}</p>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">No articles in this topic yet. Check back soon.</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
