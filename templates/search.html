@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Search — Magnetic Pulse{% endblock %}
+{% block content %}
+<section class="articles-section" style="padding-top:40px;">
+  <div class="container">
+    <form action="/search" method="get" class="search-form">
+      <input type="text" name="q" value="{{ q }}" placeholder="Search magnetics, spintronics, altermagnetism…" class="search-input" autofocus>
+      <button type="submit" class="search-btn">Search</button>
+    </form>
+    {% if q %}
+    <div class="section-header" style="margin-top:32px;">
+      <h2 class="section-title">Results for <em>{{ q }}</em></h2>
+      <span style="color:var(--muted);font-size:14px;">{{ results|length }} found</span>
+    </div>
+    <div class="feed-list">
+      {% for article in results %}
+      <div class="feed-item">
+        <div class="feed-meta">
+          <span class="card-source">{{ article.source_name }}</span>
+          <span class="card-topic {{ article.topic }}">{{ article.topic | replace('-',' ') | title }}</span>
+          <span class="card-time">{{ article.published_at | timeago }}</span>
+        </div>
+        <a href="{{ article.url }}" target="_blank" rel="noopener" class="feed-title">{{ article.title }}</a>
+        {% if article.description %}
+        <p class="feed-desc">{{ article.description[:200] }}</p>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="empty-state">No results for "{{ q }}".</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

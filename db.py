@@ -57,6 +57,20 @@ def init_db():
         CREATE INDEX IF NOT EXISTS idx_content_topic ON content(topic);
         CREATE INDEX IF NOT EXISTS idx_content_published ON content(published_at DESC);
         CREATE INDEX IF NOT EXISTS idx_content_archived ON content(archived);
+
+        CREATE TABLE IF NOT EXISTS futures (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            slug TEXT UNIQUE NOT NULL,
+            title TEXT NOT NULL,
+            subtitle TEXT,
+            author TEXT DEFAULT 'Magnetic Pulse Editorial',
+            category TEXT DEFAULT 'futures',
+            read_time_min INTEGER DEFAULT 6,
+            tags TEXT,
+            body TEXT,
+            published_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            is_featured INTEGER DEFAULT 0
+        );
     """)
 
     # Auto-archive content older than 2 weeks
@@ -71,12 +85,17 @@ def init_db():
     conn.commit()
     conn.close()
 
-    # Seed RSS on startup
     try:
         from seed_rss import seed_rss
         seed_rss()
     except Exception as e:
         print(f"RSS seed error: {e}")
+
+    try:
+        from seed_futures import seed_futures
+        seed_futures()
+    except Exception as e:
+        print(f"Futures seed error: {e}")
 
     # Seed first poll if none exist
     _seed_poll()

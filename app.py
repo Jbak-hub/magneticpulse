@@ -100,6 +100,49 @@ def archive():
     return render_template("archive.html", articles=articles, topics=TOPICS)
 
 
+@app.route("/futures")
+def futures():
+    conn = get_db()
+    articles = conn.execute(
+        "SELECT * FROM futures ORDER BY is_featured DESC, id DESC"
+    ).fetchall()
+    conn.close()
+    return render_template("futures.html", articles=articles, topics=TOPICS)
+
+
+@app.route("/futures/<slug>")
+def futures_article(slug):
+    conn = get_db()
+    article = conn.execute(
+        "SELECT * FROM futures WHERE slug=?", (slug,)
+    ).fetchone()
+    conn.close()
+    if not article:
+        return "Article not found", 404
+    return render_template("futures_article.html", article=article, topics=TOPICS)
+
+
+@app.route("/search")
+def search():
+    q = request.args.get("q", "").strip()
+    results = []
+    if q:
+        conn = get_db()
+        results = conn.execute(
+            f"""SELECT * FROM content
+                WHERE {active_filter()} AND (title LIKE ? OR description LIKE ?)
+                ORDER BY published_at DESC LIMIT 40""",
+            (f"%{q}%", f"%{q}%")
+        ).fetchall()
+        conn.close()
+    return render_template("search.html", q=q, results=results, topics=TOPICS)
+
+
+@app.route("/about")
+def about():
+    return render_template("about.html", topics=TOPICS)
+
+
 @app.route("/api/poll/vote", methods=["POST"])
 def poll_vote():
     data = request.get_json()

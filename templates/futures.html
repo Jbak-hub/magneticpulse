@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Magnetic Pulse Futures — Projections & Analysis{% endblock %}
+
+{% block content %}
+<section class="futures-hero">
+  <div class="container">
+    <div class="futures-eyebrow">⚡ Magnetic Pulse Futures</div>
+    <h1>Where <em>Magnetics</em><br>Meets Tomorrow</h1>
+    <p>Original analysis on the technologies, research, and breakthroughs shaping the future of magnetics, spintronics, and quantum materials. Grounded in today's science, projected 2-3 years forward.</p>
+  </div>
+</section>
+
+<section class="articles-section">
+  <div class="container">
+    {% if articles %}
+    <div class="futures-grid">
+      {% for article in articles %}
+      <a href="/futures/{{ article.slug }}" class="futures-card {% if article.is_featured %}futures-card-featured{% endif %}">
+        <div class="futures-tag">Futures</div>
+        <h2 class="futures-card-title">{{ article.title }}</h2>
+        <p class="futures-card-sub">{{ article.subtitle }}</p>
+        <div class="futures-card-meta">
+          <span>{{ article.author }}</span>
+          <span>{{ article.read_time_min }} min read</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">Futures analysis coming soon.</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
