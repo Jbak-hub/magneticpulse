@@ -8,7 +8,10 @@ try:
 except ImportError:
     feedparser = None
 
-DB_PATH = os.environ.get("DB_PATH", "magneticpulse.db")
+try:
+    from config import DB_PATH
+except ImportError:
+    DB_PATH = os.environ.get("DB_PATH", "magneticpulse.db")
 
 RSS_FEEDS = [
     # Physics & Materials News

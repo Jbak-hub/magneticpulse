@@ -22,6 +22,26 @@ TOPICS = [
 
 with app.app_context():
     init_db()
+    try:
+        from seed_rss import seed_rss
+        seed_rss()
+    except Exception:
+        pass
+
+
+@app.route("/admin/refresh-feed")
+def admin_refresh_feed():
+    import os
+    token = request.args.get("token", "")
+    expected = os.environ.get("ADMIN_TOKEN", "")
+    if not expected or token != expected:
+        return jsonify({"error": "unauthorized"}), 403
+    try:
+        from seed_rss import seed_rss
+        seed_rss()
+        return jsonify({"ok": True, "message": "RSS feed refreshed"})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 
 def active_filter():
