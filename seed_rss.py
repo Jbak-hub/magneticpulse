@@ -2,6 +2,10 @@
 """Fetch magnetics & physics news from diverse RSS feeds."""
 
 import time, re, html, json, sqlite3, os
+import socket
+
+# Dead feeds otherwise hang the gunicorn worker until it is aborted
+socket.setdefaulttimeout(15)
 
 try:
     import feedparser
